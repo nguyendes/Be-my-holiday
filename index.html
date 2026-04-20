@@ -133,7 +133,7 @@
     .buttons {
       position: relative;
       width: 100%;
-      min-height: 120px;
+      min-height: 140px;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -151,6 +151,15 @@
       cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .no-btn {
+      color: white;
+      background: #6d6d6d;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+      z-index: 2;
     }
 
     .btn:hover {
@@ -161,12 +170,6 @@
       color: white;
       background: linear-gradient(180deg, #ff5a9c, #ff2f7f);
       box-shadow: 0 8px 20px rgba(255, 66, 135, 0.4);
-    }
-
-    .no-btn {
-      color: white;
-      background: #6d6d6d;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.18);
     }
 
     .success {
@@ -305,37 +308,49 @@
     }
   }
 
-  noBtn.addEventListener('click', (e) => {
+  function moveNoButton(e) {
     e.preventDefault();
-
-    if (!noBtnMoved) {
-      noBtnMoved = true;
-      noBtn.style.position = 'absolute';
-    }
 
     const areaRect = buttonArea.getBoundingClientRect();
     const btnRect = noBtn.getBoundingClientRect();
 
-    const maxX = areaRect.width - btnRect.width;
-    const maxY = areaRect.height - btnRect.height;
+    if (!noBtnMoved) {
+      noBtnMoved = true;
 
-  // vị trí hiện tại (relative trong buttonArea)
-  const currentX = btnRect.left - areaRect.left;
-  const currentY = btnRect.top - areaRect.top;
+      const currentLeft = btnRect.left - areaRect.left;
+      const currentTop = btnRect.top - areaRect.top;
 
-  let randomX, randomY;
+      noBtn.style.position = 'absolute';
+      noBtn.style.left = currentLeft + 'px';
+      noBtn.style.top = currentTop + 'px';
+    }
 
-  do {
-    randomX = Math.random() * maxX;
-    randomY = Math.random() * maxY;
-  } while (
-    Math.abs(randomX - currentX) < 100 &&  // 🔥 khoảng cách tối thiểu theo X
-    Math.abs(randomY - currentY) < 80     // 🔥 khoảng cách tối thiểu theo Y
-  );
+    const currentRect = noBtn.getBoundingClientRect();
+    const currentX = currentRect.left - areaRect.left;
+    const currentY = currentRect.top - areaRect.top;
 
-  noBtn.style.left = randomX + 'px';
-  noBtn.style.top = randomY + 'px';
-});
+    const maxX = Math.max(areaRect.width - currentRect.width, 0);
+    const maxY = Math.max(areaRect.height - currentRect.height, 0);
+
+    let randomX = 0;
+    let randomY = 0;
+    let tries = 0;
+
+    do {
+      randomX = Math.random() * maxX;
+      randomY = Math.random() * maxY;
+      tries++;
+    } while (
+      tries < 60 &&
+      Math.abs(randomX - currentX) < 100 &&
+      Math.abs(randomY - currentY) < 60
+    );
+
+    noBtn.style.left = randomX + 'px';
+    noBtn.style.top = randomY + 'px';
+  }
+
+  noBtn.addEventListener('pointerdown', moveNoButton);
 
   yesBtn.addEventListener('click', () => {
     normalView.style.display = 'none';
