@@ -133,7 +133,7 @@
     .buttons {
       position: relative;
       width: 100%;
-      min-height: 92px;
+      min-height: 120px;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -233,8 +233,8 @@
         padding: 16px 20px;
       }
       .girl-bg {
-        height: 120vh; /* tăng lên, không phải giảm */
-        top: -10vh;    /* đẩy lên thêm nếu vẫn cụt đầu */
+        height: 120vh; 
+        top: -10vh;    
         opacity: 0.7;
       }
     }
@@ -266,58 +266,85 @@
     <div class="sub-success" id="subSuccess">Giờ thì mặc váy xinh rồi đợi anh qua đón ✨</div>
   </div>
 
-  <script>
-    const yesBtn = document.getElementById('yesBtn');
-    const noBtn = document.getElementById('noBtn');
-    const buttonArea = document.getElementById('buttonArea');
-    const normalView = document.getElementById('normalView');
-    const successMsg = document.getElementById('successMsg');
-    const subSuccess = document.getElementById('subSuccess');
-    const floatingHearts = document.getElementById('floatingHearts');
-    const burst = document.getElementById('burst');
+<script>
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const buttonArea = document.getElementById('buttonArea');
+  const normalView = document.getElementById('normalView');
+  const successMsg = document.getElementById('successMsg');
+  const subSuccess = document.getElementById('subSuccess');
+  const floatingHearts = document.getElementById('floatingHearts');
+  const burst = document.getElementById('burst');
 
-    function spawnBackgroundHearts() {
-      for (let i = 0; i < 18; i++) {
-        const h = document.createElement('div');
-        h.className = 'heart-bg';
-        h.textContent = '💗';
-        h.style.left = Math.random() * 100 + 'vw';
-        h.style.animationDuration = (7 + Math.random() * 7) + 's';
-        h.style.animationDelay = (Math.random() * 8) + 's';
-        h.style.fontSize = (16 + Math.random() * 20) + 'px';
-        floatingHearts.appendChild(h);
-      }
+  let noBtnMoved = false;
+
+  function spawnBackgroundHearts() {
+    for (let i = 0; i < 18; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart-bg';
+      h.textContent = '💗';
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.animationDuration = (7 + Math.random() * 7) + 's';
+      h.style.animationDelay = (Math.random() * 8) + 's';
+      h.style.fontSize = (16 + Math.random() * 20) + 'px';
+      floatingHearts.appendChild(h);
+    }
+  }
+
+  function launchBurst() {
+    for (let i = 0; i < 28; i++) {
+      const item = document.createElement('div');
+      item.className = 'burst-heart';
+      item.textContent = Math.random() > 0.25 ? '💖' : '✨';
+      item.style.left = Math.random() * 100 + 'vw';
+      item.style.bottom = '-20px';
+      item.style.fontSize = (18 + Math.random() * 20) + 'px';
+      item.style.animationDuration = (2 + Math.random() * 1.6) + 's';
+      burst.appendChild(item);
+      setTimeout(() => item.remove(), 3600);
+    }
+  }
+
+  noBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+
+    if (!noBtnMoved) {
+      noBtnMoved = true;
+      noBtn.style.position = 'absolute';
     }
 
-    function launchBurst() {
-      for (let i = 0; i < 28; i++) {
-        const item = document.createElement('div');
-        item.className = 'burst-heart';
-        item.textContent = Math.random() > 0.25 ? '💖' : '✨';
-        item.style.left = Math.random() * 100 + 'vw';
-        item.style.bottom = '-20px';
-        item.style.fontSize = (18 + Math.random() * 20) + 'px';
-        item.style.animationDuration = (2 + Math.random() * 1.6) + 's';
-        burst.appendChild(item);
-        setTimeout(() => item.remove(), 3600);
-      }
-    }
+    const areaRect = buttonArea.getBoundingClientRect();
+    const btnRect = noBtn.getBoundingClientRect();
 
-    noBtn.addEventListener('click', () => {
-      noBtn.style.display = 'none';
-      buttonArea.style.justifyContent = 'center';
-      yesBtn.style.transform = 'scale(1.08)';
-      yesBtn.textContent = 'YES 💖';
-    });
+    const maxX = areaRect.width - btnRect.width;
+    const maxY = areaRect.height - btnRect.height;
 
-    yesBtn.addEventListener('click', () => {
-      normalView.style.display = 'none';
-      successMsg.style.display = 'block';
-      subSuccess.style.display = 'block';
-      launchBurst();
-    });
+  // vị trí hiện tại (relative trong buttonArea)
+  const currentX = btnRect.left - areaRect.left;
+  const currentY = btnRect.top - areaRect.top;
 
-    spawnBackgroundHearts();
-  </script>
+  let randomX, randomY;
+
+  do {
+    randomX = Math.random() * maxX;
+    randomY = Math.random() * maxY;
+  } while (
+    Math.abs(randomX - currentX) < 100 &&  // 🔥 khoảng cách tối thiểu theo X
+    Math.abs(randomY - currentY) < 80     // 🔥 khoảng cách tối thiểu theo Y
+  );
+
+  noBtn.style.left = randomX + 'px';
+  noBtn.style.top = randomY + 'px';
+});
+
+  yesBtn.addEventListener('click', () => {
+    normalView.style.display = 'none';
+    successMsg.style.display = 'block';
+    subSuccess.style.display = 'block';
+    launchBurst();
+  });
+
+  spawnBackgroundHearts();
+</script>
 </body>
 </html>
